@@ -1,0 +1,52 @@
+@import url('https://fonts.googleapis.com/css2?family=Martian+Mono:wght@100..800&family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Public+Sans:ital,wght@0,100..900;1,100..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+
+:root {
+  --light-color:hsl(210deg 8% 90%);
+  --dark-color:hsl(210deg 15% 6%);
+}
+
+html {
+  margin: 0;
+  padding: 0;
+  background-color: var(--dark-color);
+  color: var(--light-color);
+  font-family: "Martian Mono", monospace;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+
+.big-box {
+  width: 300px;
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  list-style-type: none;
+}
+
+.box {
+  border: 2px solid var(--light-color);
+  border-radius: 8px;
+  place-content: center;
+  aspect-ratio: 1 / 1;
+  text-align: center;
+  font-size: 3rem;
+}
+
+.reset {
+  border: solid var(--light-color);
+  color: var(--light-color);
+  background-color: var(--dark-color);
+  border-radius: 4px;
+  padding: 0.5rem 2rem;
+  font-size: 1rem;
+}
+

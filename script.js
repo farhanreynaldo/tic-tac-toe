@@ -1,10 +1,49 @@
 function createPlayer(sign) {
-  return { sign };
+  const getSign = () => sign;
+  return { getSign };
 }
+
+const displayController = (function () {
+  const boxLi = document.querySelectorAll(".box");
+  const infoPar = document.querySelector(".info");
+  const resetButton = document.querySelector(".reset");
+
+  resetButton.addEventListener("click", (e) => {
+    gameBoard.resetBoard();
+    updateGameBoard();
+    setMessage("X goes first");
+  });
+
+  boxLi.forEach((box) => {
+    box.addEventListener("click", (e) => {
+      gameController.playRound(parseInt(box.dataset.number));
+      updateGameBoard();
+    });
+  });
+
+  const setResult = (sign) => {
+    if (sign === "Draw") {
+      infoPar.textContent = "It's a draw";
+    } else {
+      infoPar.textContent = `Player ${sign} wins!`;
+    }
+  };
+
+  const setMessage = (text) => {
+    infoPar.textContent = text;
+  };
+
+  const updateGameBoard = () => {
+    for (let i = 0; i < boxLi.length; i++) {
+      boxLi[i].textContent = gameBoard.getSignValue(i);
+    }
+  };
+
+  return { setResult, updateGameBoard, setMessage };
+})();
 
 const gameBoard = (function () {
   let board = ["", "", "", "", "", "", "", "", ""];
-  const show = () => console.log(board);
 
   const getSignIndices = (sign) => {
     let indices = [];
@@ -16,11 +55,30 @@ const gameBoard = (function () {
     return indices;
   };
 
-  const setSign = (player, pos) => {
-    board.splice(pos, 1, player.sign);
+  const getSignValue = (index) => {
+    return board[index];
   };
 
-  const isWin = (player) => {
+  const setSign = (player, pos) => {
+    board.splice(pos, 1, player.getSign());
+  };
+
+  const resetBoard = () => {
+    for (let i = 0; i < board.length; i++) {
+      board[i] = "";
+    }
+  };
+
+  return { setSign, resetBoard, getSignValue, getSignIndices };
+})();
+
+const gameController = (function () {
+  const p1 = createPlayer("X");
+  const p2 = createPlayer("O");
+  let round = 1;
+  let isOver = false;
+
+  const checkWin = (player) => {
     const winPositions = [
       // Horizontal
       [0, 1, 2],
@@ -35,23 +93,46 @@ const gameBoard = (function () {
       [2, 4, 6],
     ];
 
-    const indices = getSignIndices(player.sign);
-    let found = false;
+    const indices = gameBoard.getSignIndices(player);
+    let isWin = false;
     winPositions.forEach((winpos) => {
       if (winpos.every((r) => indices.includes(r))) {
-        found = true;
+        isWin = true;
       }
     });
-    return found;
+    return isWin;
   };
-  return { show, getSignIndices, setSign, isWin };
+
+  const playRound = (pos) => {
+    let p = getCurrentPlayer();
+    gameBoard.setSign(p, pos);
+    if (checkWin(p)) {
+      displayController.setResult(p.getSign());
+      isOver = true;
+      return;
+    }
+    if (round === 9) {
+      displayController.setResult("Draw");
+      isOver = true;
+      return;
+    }
+    round++;
+    displayController.setMessage(`Player ${getCurrentPlayer().getSign()} turn`);
+  };
+
+  const getCurrentPlayer = () => {
+    return round % 2 ? p1 : p2;
+  };
+  return { checkWin, playRound };
 })();
 
-const p1 = createPlayer("X");
-const p2 = createPlayer("O");
-gameBoard.setSign(p1, 0);
-gameBoard.setSign(p1, 4);
-gameBoard.setSign(p1, 7);
+// gameController.playRound(0); // X
+// gameController.playRound(1); // O
+// gameController.playRound(4); // X
+// gameController.playRound(2); // O
+// gameController.playRound(7); // X
+// gameController.playRound(3); // O
+// gameController.playRound(5); // X
+// gameController.playRound(8); // O
+// gameController.playRound(6); // X
 // gameBoard.show();
-// gameBoard.getSignIndices(p1.sign);
-gameBoard.isWin(p1);
