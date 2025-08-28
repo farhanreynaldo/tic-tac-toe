@@ -9,13 +9,15 @@ const displayController = (function () {
   const resetButton = document.querySelector(".reset");
 
   resetButton.addEventListener("click", (e) => {
-    gameBoard.resetBoard();
+    gameBoard.reset();
+    gameController.reset();
     updateGameBoard();
     setMessage("X goes first");
   });
 
   boxLi.forEach((box) => {
     box.addEventListener("click", (e) => {
+      if (gameController.getIsOver() || box.textContent !== "") return;
       gameController.playRound(parseInt(box.dataset.number));
       updateGameBoard();
     });
@@ -46,13 +48,9 @@ const gameBoard = (function () {
   let board = ["", "", "", "", "", "", "", "", ""];
 
   const getSignIndices = (sign) => {
-    let indices = [];
-    board.forEach((item, index) => {
-      if (item == sign) {
-        indices.push(index);
-      }
-    });
-    return indices;
+    return board
+      .map((value, index) => (value === sign ? index : -1))
+      .filter((value) => value !== -1);
   };
 
   const getSignValue = (index) => {
@@ -63,13 +61,13 @@ const gameBoard = (function () {
     board.splice(pos, 1, player.getSign());
   };
 
-  const resetBoard = () => {
+  const reset = () => {
     for (let i = 0; i < board.length; i++) {
       board[i] = "";
     }
   };
 
-  return { setSign, resetBoard, getSignValue, getSignIndices };
+  return { setSign, reset, getSignValue, getSignIndices };
 })();
 
 const gameController = (function () {
@@ -93,7 +91,7 @@ const gameController = (function () {
       [2, 4, 6],
     ];
 
-    const indices = gameBoard.getSignIndices(player);
+    const indices = gameBoard.getSignIndices(player.getSign());
     let isWin = false;
     winPositions.forEach((winpos) => {
       if (winpos.every((r) => indices.includes(r))) {
@@ -123,7 +121,16 @@ const gameController = (function () {
   const getCurrentPlayer = () => {
     return round % 2 ? p1 : p2;
   };
-  return { checkWin, playRound };
+
+  const reset = () => {
+    round = 1;
+    isOver = false;
+  };
+
+  const getIsOver = () => {
+    return isOver;
+  };
+  return { checkWin, playRound, reset, getIsOver };
 })();
 
 // gameController.playRound(0); // X
